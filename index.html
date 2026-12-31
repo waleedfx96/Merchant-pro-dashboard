@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b192c" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="MerchantPro" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>MerchantPro — Dashboard</title>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
+  </script>
+  <style>
+    :root {
+      --navy: #0b192c;
+      --navy-2: #122642;
+      --blue: #1665ff;
+      --blue-hover: #0f52d6;
+      --bg: #f3f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green-bg: #dcfce7;
+      --green-text: #15803d;
+      --green-dot: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 240px;
+      background: var(--navy);
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 12px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 30;
+      transition: transform 0.2s ease;
+    }
+    .brand {
+      padding: 4px 10px 18px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      margin-bottom: 12px;
+    }
+    .brand-title { color: #fff; font-weight: 700; font-size: 1.15rem; }
+    .brand-sub { font-size: 0.72rem; color: #94a3b8; }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav button {
+      all: unset;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+    .nav button:hover { background: var(--navy-2); color: #fff; }
+    .nav button.active { background: var(--blue); color: #fff; font-weight: 600; }
+    .status {
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      color: #86efac;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green-dot); }
+    .main {
+      flex: 1;
+      margin-left: 240px;
+      padding: 20px 24px 40px;
+      max-width: 100%;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .menu-btn {
+      display: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .avatar {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--navy); color: #fff;
+      display: grid; place-items: center; font-size: 0.75rem;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .acct-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .flag { font-size: 1.6rem; line-height: 1; }
+    .acct-name { font-weight: 700; font-size: 0.95rem; }
+    .acct-region { color: var(--muted); font-size: 0.82rem; }
+    .badge {
+      background: var(--green-bg);
+      color: var(--green-text);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .label { color: var(--muted); font-size: 0.8rem; }
+    .balance { font-size: 1.55rem; font-weight: 800; margin: 2px 0 12px; }
+    .limit { font-weight: 700; font-size: 0.98rem; margin-top: 2px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .btn {
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border: 1px solid var(--blue);
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-hover); }
+    .btn-outline { background: #fff; color: var(--blue); }
+    .btn-outline:hover { background: #eff6ff; }
+    .quick-title { font-weight: 700; margin: 0 0 12px; font-size: 0.98rem; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .quick-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 8px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .quick-item:hover { border-color: var(--blue); color: var(--blue); }
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      width: min(400px, 92vw);
+    }
+    dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    label { display: block; font-size: 0.85rem; margin: 10px 0 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 8px;
+      border: 1px solid var(--border); font-size: 0.95rem;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 20;
+    }
+    @media (max-width: 1024px) {
+      .grid-3 { grid-template-columns: 1fr; }
+      .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 780px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .backdrop.open { display: block; }
+      .main { margin-left: 0; padding: 16px; }
+      .menu-btn { display: inline-flex; }
+      .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop" id="backdrop"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-title">MerchantPro</div>
+        <div class="brand-sub">Global Payments. Made Easy</div>
+      </div>
+      <nav class="nav" id="nav">
+        <button class="active" data-view="Dashboard">Dashboard</button>
+        <button data-view="Deposit">Deposit</button>
+        <button data-view="Transfer Mobile Money">Transfer Mobile Money</button>
+        <button data-view="Withdrawal">Withdrawal</button>
+        <button data-view="Transactions">Transactions</button>
+        <button data-view="Merchant Accounts">Merchant Accounts</button>
+        <button data-view="Account Settings">Account Settings</button>
+        <button data-view="Support">Support</button>
+        <button data-view="Notifications">Notifications</button>
+        <button data-view="Logout">Logout</button>
+      </nav>
+    </div>
+    <div class="status"><span class="dot"></span> All Systems Online</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p class="subtitle">Manage your merchant accounts and financial activities (Demo UI)</p>
+        </div>
+      </div>
+      <div class="user-pill">
+        <span class="avatar">DT</span>
+        <span>Didas Turyasingura</span>
+      </div>
+    </div>
+
+    <section class="grid-3" id="accountsGrid"></section>
+
+    <section class="card">
+      <h2 class="quick-title">⚡ Quick Actions</h2>
+      <div class="quick-grid">
+        <div class="quick-item" data-action="Deposit">Deposit</div>
+        <div class="quick-item" data-action="Transfer Mobile Money">Transfer Mobile Money</div>
+        <div class="quick-item" data-action="Withdrawal">Withdrawal</div>
+        <div class="quick-item" data-action="Transactions">View Transactions</div>
+        <div class="quick-item" data-action="Account Settings">Account Settings</div>
+        <div class="quick-item" data-action="Support">Get Support</div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="txDialog">
+    <form method="dialog" id="txForm">
+      <h3 id="modalTitle" style="margin:0 0 6px;">Deposit</h3>
+      <label for="acctSelect">Merchant Account</label>
+      <select id="acctSelect"></select>
+      <label for="amountInput">Amount (USD)</label>
+      <input id="amountInput" type="number" min="1" step="0.01" value="100" required />
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary">Confirm (Demo)</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const accounts = [
+      { id: 'us', flag: '🇺🇸', name: 'Didas Turyasingura', region: 'United States (USA)', balance: 0, limit: 10000 },
+      { id: 'uk', flag: '🇬🇧', name: 'Didas Turyasingura', region: 'United Kingdom (UK)', balance: 0, limit: 10000 },
+      { id: 'tr', flag: '🇹🇷', name: 'Didas Turyasingura', region: 'Turkey (TR)', balance: 0, limit: 10000 }
+    ];
+
+    const grid = document.getElementById('accountsGrid');
+    const dialog = document.getElementById('txDialog');
+    const acctSelect = document.getElementById('acctSelect');
+    const modalTitle = document.getElementById('modalTitle');
+    let currentMode = 'Deposit';
+
+    const fmt = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' USD';
+
+    function render() {
+      grid.innerHTML = accounts.map((a, i) => `
+        <article class="card">
+          <div class="acct-head">
+            <div style="display:flex;gap:10px;align-items:center;">
+              <span class="flag">${a.flag}</span>
+              <div>
+                <div class="acct-name">${a.name}</div>
+                <div class="acct-region">${a.region}</div>
+              </div>
+            </div>
+            <span class="badge">● Active</span>
+          </div>
+          <div class="label">Balance</div>
+          <div class="balance">${fmt(a.balance)}</div>
+          <div class="label">🛡️ Deposit Limit</div>
+          <div class="limit">$${fmt(a.limit)}</div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="openTx('Deposit', ${i})">↓ Deposit</button>
+            <button class="btn btn-outline" onclick="openTx('Transfer', ${i})">⇄ Transfer</button>
+          </div>
+        </article>
+      `).join('');
+
+      acctSelect.innerHTML = accounts.map((a, i) => `<option value="${i}">${a.region}</option>`).join('');
+    }
+
+    window.openTx = (mode, index = 0) => {
+      currentMode = mode;
+      modalTitle.textContent = mode;
+      acctSelect.value = String(index);
+      dialog.showModal();
+    };
+
+    document.getElementById('cancelBtn').addEventListener('click', () => dialog.close());
+    document.getElementById('txForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idx = Number(acctSelect.value);
+      const amt = Number(document.getElementById('amountInput').value);
+      if (currentMode === 'Deposit') {
+        accounts[idx].balance += amt;
+      } else {
+        accounts[idx].balance = Math.max(0, accounts[idx].balance - amt);
+      }
+      render();
+      dialog.close();
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('backdrop');
+    const toggleMenu = (open) => {
+      sidebar.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+    };
+    document.getElementById('menuBtn').addEventListener('click', () => toggleMenu(true));
+    backdrop.addEventListener('click', () => toggleMenu(false));
+
+    document.querySelectorAll('#nav button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#nav button').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('pageTitle').textContent = btn.dataset.view;
+        toggleMenu(false);
+      });
+    });
+
+    document.querySelectorAll('.quick-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        const action = item.dataset.action;
+        if (action === 'Deposit' || action === 'Transfer Mobile Money' || action === 'Withdrawal') {
+          openTx(action, 0);
+        } else {
+          document.getElementById('pageTitle').textContent = action;
+        }
+      });
+    });
+
+    render();
+  </script>
+</body>
+</html>
