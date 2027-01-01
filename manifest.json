@@ -1,22 +1,22 @@
 {
   "name": "MerchantPro",
   "short_name": "MerchantPro",
-  "start_url": "/",
+  "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0b192c",
   "theme_color": "#0b192c",
   "icons": [
     {
-      "src": "/ffffff.png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Crect width='192' height='192' rx='38' fill='%230b192c'/%3E%3Crect x='30' y='30' width='132' height='132' rx='26' fill='%231665ff'/%3E%3Ctext x='96' y='118' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-size='82' font-weight='700'%3EM%3C/text%3E%3C/svg%3E",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     },
     {
-      "src": "/ffffff%20(2).png",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='512' height='512'%3E%3Crect width='512' height='512' rx='102' fill='%230b192c'/%3E%3Crect x='82' y='82' width='348' height='348' rx='70' fill='%231665ff'/%3E%3Ctext x='256' y='315' text-anchor='middle' fill='%23fff' font-family='sans-serif' font-size='215' font-weight='700'%3EM%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
-      "type": "image/png",
+      "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
